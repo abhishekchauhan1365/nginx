@@ -1,0 +1,81 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - app-network
+
+  auth-service:
+    build:
+      context: ./services/auth-service
+    container_name: auth-service
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+      - MONGO_URI=mongodb://mongodb:27017/expense_manager
+      - JWT_SECRET=supersecretjwtkey
+    depends_on:
+      - mongodb
+    networks:
+      - app-network
+
+  expense-service:
+    build:
+      context: ./services/expense-service
+    container_name: expense-service
+    ports:
+      - "5002:5002"
+    environment:
+      - PORT=5002
+      - MONGO_URI=mongodb://mongodb:27017/expense_manager
+      - JWT_SECRET=supersecretjwtkey
+      - NOTIFICATION_SERVICE_URL=http://notification-service:5003
+    depends_on:
+      - mongodb
+    networks:
+      - app-network
+
+  notification-service:
+    build:
+      context: ./services/notification-service
+    container_name: notification-service
+    ports:
+      - "5003:5003"
+    environment:
+      - PORT=5003
+      - MONGO_URI=mongodb://mongodb:27017/expense_manager
+    depends_on:
+      - mongodb
+    networks:
+      - app-network
+
+  client:
+    build:
+      context: ./client
+    container_name: client
+    environment:
+      - NGINX_PORT=80
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - auth-service
+      - expense-service
+      - notification-service
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mongo_data:
