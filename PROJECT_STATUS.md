@@ -9,7 +9,7 @@ This document outlines everything that has been successfully developed and provi
 - [x] Configured the local Git repository for version control.
 
 ### 2. Microservices Development (Node.js/Express)
-- [x] **Auth Service (Port 5001):** Implemented user registration, secure login with Bcrypt password hashing, and JWT token generation. Connected to MongoDB.
+- [x] **Auth Service (Port 5001):** Implemented user registration, secure login with Bcrypt password hashing, and aJWT token generation. Connected to MongoDB.
 - [x] **Expense Service (Port 5002):** Implemented core business logic (CRUD operations for expenses). Added JWT verification middleware. Configured asynchronous HTTP calls to the Notification Service whenever an expense is added or deleted. Connected to MongoDB.
 - [x] **Notification Service (Port 5003):** Implemented internal endpoints to receive notifications and external endpoints to fetch a user's activity feed. Connected to MongoDB.
 
